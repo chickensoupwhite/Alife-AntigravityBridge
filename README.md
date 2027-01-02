@@ -60,17 +60,21 @@
 
 1. **运行环境**：Windows 系统、Alife 客户端（实测 v5.8.4），安装前置依赖 `Alife.Function.FunctionCaller` 与 NuGet 依赖 `Lib.Harmony >= 2.4.3`；若启用推理接管模式，需本机已安装并登录 `Antigravity CLI`（确保 `agy.exe` 可用，留空时自动探测 `%LOCALAPPDATA%\agy\bin\agy.exe` 与系统 `PATH`）。
 2. **安装插件**：将压缩包内全部文件解压放入 `<Alife 客户端目录>\storage\Plugins\ChickenSoup.AntigravityBridge\`，确保 `manifest.json` 直接位于该目录下；在客户端重新编译并加载插件。
-3. **连接 MCP 配置**（如使用外部客户端或伴侣钩子）：将本地回环 MCP 服务加入 `%USERPROFILE%\.gemini\config\mcp_config.json`（注意 MCP 地址必须以 `/mcp` 结尾）：
+3. **接入 Antigravity 客户端（MCP 必配 + 伴侣钩子可选）**：
+   - 打开控制台顶部新增的 **「Antigravity 客户端接入向导」**，可实时检查 `%USERPROFILE%\.gemini\config\mcp_config.json`、伴侣插件与 `Python 3.10+` 环境。
+   - **必配 `mcp_config.json`**（否则 Antigravity 无法发现 Alife 工具）：点击 **「一键写入 / 同步 mcp_config.json」**（操作前自动备份 `.bak`、完整保留其他 MCP 服务、仅写入/更新 `alife-bridge`；绝不修改 `config.json`），或手动将其加入 `%USERPROFILE%\.gemini\config\mcp_config.json`（注意使用官方标准 `"url"` 键且以 `/mcp` 结尾，兼容旧 `"serverUrl"` 键）：
 
 ```json
 {
   "mcpServers": {
     "alife-bridge": {
-      "serverUrl": "http://127.0.0.1:18766/mcp"
+      "url": "http://127.0.0.1:18766/mcp"
     }
   }
 }
 ```
+
+   - **可选 `alife-companion` 伴侣钩子**（不装也能正常对话并调 Alife 工具；装了并在本机拥有 `Python 3.10+` 后，才会在每轮结束自动录入 Alife 原生对话记忆、对话前隐式预召回溯忆并维护 `GEMINI.md`）：点击 **「一键安装 / 更新 alife-companion 伴侣钩子」**，插件会自动把内建模板写入 `%USERPROFILE%\.gemini\config\plugins\alife-companion\`（仅对含 `.alife-companion.json` 的角色工作区生效，不干扰普通代码仓库；不修改 `config.json`）。安装或修改后重启 Antigravity 生效。
 
 4. **配置角色设置（多角色必看）**：
    - 在目标角色的「功能模块」中启用 **Antigravity 桥接**，打开 **「Antigravity 桥接控制台」**。
@@ -115,5 +119,14 @@
 ChickenSoup.AntigravityBridge/
 ├── manifest.json
 ├── README.md
-└── *.cs                        # 23 个核心源码文件（同步/打包时排除 .csproj、bin/、obj/）
+├── Resources/
+│   └── companion/              # alife-companion 伴侣钩子模板（供向导一键安装）
+└── *.cs                        # 25 个核心源码文件（同步/打包时排除 .csproj、bin/、obj/）
 ```
+
+---
+
+## 版本记录
+
+- **v1.2.1**（2027-01-02）：新增「Antigravity 客户端接入向导」与内置 `alife-companion` 伴侣钩子模板（`Resources/companion/`），支持实时只读探测 `mcp_config.json`（标准 `url` 键对齐及兼容旧 `serverUrl` 迁移）、伴侣插件与 `Python 3.10+` 环境，并提供手控一键备份写入 `mcp_config.json`（保留其余 MCP 且绝不修改 `config.json`）、一键安装/更新伴侣钩子、复制配置片段与打开 `.gemini\config` 目录。
+- **v1.2.0**（2027-01-01）：市场首发，提供可逆 Harmony 运行时钩子、纯 MCP 与持久化 `agy acp` 接管双模式、6 项内建工具与动态 XML 映射、单宿主多角色端口隔离与自动工作区初始化，以及支持穿透第三方拦截器的按插件快照授权控制台。
